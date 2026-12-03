@@ -1,0 +1,14 @@
+group,stake,bet,legs,odds_each_leg,model_hit_chance,payout_per_1
+core,5,UTA +10.5,UTA +10.5,-110,0.66,1.91
+core,4,UTA +4.5,UTA +4.5,+180,0.47,2.80
+core,3,UTA ML,UTA ML,+325,0.34,4.25
+core,2,parlay,UTA +10.5 | WAS +10.5,-110 | -112,0.34,3.61
+core,2,parlay,UTA ML | WAS +10.5,+325 | -112,0.18,8.04
+core,1,parlay,UTA ML | WAS +10.5 | CLE ML,+325 | -112 | -167,0.11,12.86
+core,1,parlay,UTA ML | WAS ML | CLE ML,+325 | +360 | -167,0.046,31.26
+addon_safety,3,CLE -3.5,CLE -3.5,-115,0.55,1.87
+addon_safety,3,WAS +10.5,WAS +10.5,-112,0.52,1.89
+addon_profit,6,UTA +10.5,UTA +10.5,-110,0.66,1.91
+lottery,1,parlay,UTA ML | WAS ML,+325 | +360,0.075,19.55
+lottery,1,parlay,UTA ML | WAS +10.5 | CLE -3.5,+325 | -112 | -115,0.096,15.04
+lottery,1,parlay,UTA ML | WAS +10.5 | CHI ML,+325 | -112 | +140,0.068,19.31

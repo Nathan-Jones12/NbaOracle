@@ -12,13 +12,16 @@ model, and what we learned testing it, so the RNN has a baseline to beat.
 |---|---|
 | `data/` | All the inputs |
 | `model/` | `kit.py`, the current model (simulate → build slips → grade), plus the older research scripts |
-| `analysis/` | The Dec 3 tests (backtests, upset scan, style tests, learned-band test) |
-| `slips/` | Dec 3 slip sets (WAS @ MIA, CLE @ CHI, UTA @ POR) |
+| `analysis/` | The Dec 3 tests (backtests, upset scan, style tests, learned-band test, revenge retest, totals gauntlet, parlay plans) |
+| `slips/` | Dec 3 slip sets (WAS @ MIA, CLE @ CHI, UTA @ POR) and the spread/parlay plan |
 
 ### data/
 - `season_2026_27.csv`: every 2026-27 game through Dec 2 (322 games, all 30 teams). Columns: `date, away, away_pts, home, home_pts`.
   Source: basketball-reference. Checked against the older logs (437 of 437 scores match).
-- `lines_2026_27.csv`: real closing lines for 129 of those games. `home_line` is the expected **home** margin
+- `lines_2026_27_full.csv`: **spread and total for all 322 games** (FantasyData team odds pages, pulled Dec 3).
+  321 of 322 scores matched our season file; the one partial score was fixed from our records.
+  Same columns as below. Raw per-team pulls are in `data/fantasydata_raw/`.
+- `lines_2026_27.csv`: the older StatMuse set, real closing lines for 129 of those games. `home_line` is the expected **home** margin
   (+ means home favored), `total` is the over/under where known. Source: StatMuse team ATS pages.
 - `team_stats_own.csv`, `team_stats_allowed.json`: season per-game team stats, own and allowed (ESPN, about Dec 1).
   Note: these include games you'd be predicting, so treat them as style descriptors, not pre-game inputs.
@@ -26,17 +29,20 @@ model, and what we learned testing it, so the RNN has a baseline to beat.
 
 ## The current model (the baseline to beat)
 
-For each game: margin ~ Normal(line + revenge shift, sd 13), then
+For each game: margin ~ Normal(line + revenge shift, sd 13.5), then
 - **Late-foul push:** margins of 3 or less get pushed out 3-5 points 30% of the time
-- **Blowout fix:** for favorites of 8+, wins of 16+ are pulled into 9-15 with probability Q ≈ 0.25
-- **Revenge:** about +4 points toward an **underdog** that lost the last meeting; only about +1.5 for a favorite
+- **Blowout fix:** for favorites of 8+, wins of 16+ are pulled into 9-15 with probability Q = 0.26
+  (322 games: big favorites won by 16+ 28% of the time vs 38% for a plain bell curve)
+- **Revenge:** +5 points toward an **underdog** that lost the last meeting, 0 for a favorite
+  (322 games: revenge dogs 46-22 against the spread, +4.6 vs the line; dogs of 8+ 17-5, +7.1;
+  on the 193 games not used to find it, 32-14; revenge favorites 10-7, -0.3)
 
 Then pick slips to maximize the chance that at least one slip hits. On a 3-game night that is simply
 the most likely combos. On big nights a coverage optimizer beats picking the most likely slips one by one.
 
 ## What we learned (Dec 1-3, 2026)
 
-- **The betting line is the best center.** It misses by about 13 points on a typical game, with no bias. Homemade
+- **The betting line is the best center.** It misses by about 13.8 points on a typical game (322 games), with no bias. Homemade
   team ratings miss by about 14.3, even with all 30 teams.
 - **Odds are calibrated.** Backtests: 22 nights with real lines → 3.9 hit nights expected, 5 actual; 26 nights
   replayed Nov 6-Dec 2 → 4.2 expected, 3 actual.
@@ -47,6 +53,20 @@ the most likely combos. On big nights a coverage optimizer beats picking the mos
 - **Style:** out of 81 style tests, only "underdog steals → more close games" held against real lines (watch list, not proven).
 - **A learned 12-band model lost to the simple model** on 129 games (log-score -2.32 vs -2.22): it memorized noise.
   **An RNN will need several seasons of lines to beat the baseline.** Get more data before getting a bigger model.
+
+## Dec 3 additions
+
+- **Totals:** the full gauntlet (14 tests, ~30 splits: ratings, total size, month, close games, blowouts,
+  rematches, rest, streaks, bounce-back, team tendencies, road trips, same-night links, slate size) found **no edge**.
+  The market total misses by 18 points with a normal shape; our ratings miss by 18.5. Watch list only:
+  unders 176-146 overall, and spreads of 12+ going under 26-15. See `analysis/tgaunt.py`, `analysis/rating3.py`.
+- **Small nights (3 games):** margin slips are weakest there. Better: straight bets and short parlays on the one
+  real edge (a big revenge underdog). The value of a parlay is the product of its legs' values, so only legs with an
+  edge add value; other legs add payout and risk, not edge. Bet the edge mostly straight (spread, +4.5, ML), so
+  you get paid when the underdog covers, not only when it wins. Don't hedge with the other side of your edge.
+  `kit.bet_value()` grades straight bets and parlays; `analysis/final_ladder.py` compares whole plans.
+- **Margin legs on this site pay about 74% of fair per leg**, so they cost about 26¢ per $1 unless the model
+  strongly disagrees with the book.
 
 ## How to judge the RNN
 
