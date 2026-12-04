@@ -68,6 +68,18 @@ the most likely combos. On big nights a coverage optimizer beats picking the mos
 - **Margin legs on this site pay about 74% of fair per leg**, so they cost about 26¢ per $1 unless the model
   strongly disagrees with the book.
 
+## Dec 4 additions: player props
+
+- Margin bands, moneylines and totals at Island Luck are priced worse than fair. The only edges found are **player props**.
+- `model/props.py` prices props: real chance = 25% model (recent-weighted game logs) + 75% the book's no-vig price.
+  It builds slips with one leg per game, no player reused, and a payout window (default $2 stake, $30-50), then
+  reports the chance that at least one slip hits.
+- Player logs: GitHub `noevillaes/nba-player-forecasting`, `predictions/historial.csv` (updated daily). Clone it to
+  `/home/claude/ext/nbapf` or change `LOGS` in the script.
+- Run: `python3 model/props.py score odds.csv`, then `python3 model/props.py slips odds_scored.csv 2 30 50 6`.
+  Odds CSV columns: `game,player,market,line,side,odds` (see the script's top comment).
+- Still untested: whether Island Luck multiplies same-game legs straight.
+
 ## How to judge the RNN
 
 Score it on games it never saw (train on earlier dates, test on later ones), using the average log
