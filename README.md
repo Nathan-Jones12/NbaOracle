@@ -33,9 +33,9 @@ For each game: margin ~ Normal(line + revenge shift, sd 13.5), then
 - **Late-foul push:** margins of 3 or less get pushed out 3-5 points 30% of the time
 - **Blowout fix:** for favorites of 8+, wins of 16+ are pulled into 9-15 with probability Q = 0.26
   (322 games: big favorites won by 16+ 28% of the time vs 38% for a plain bell curve)
-- **Revenge:** +5 points toward an **underdog** that lost the last meeting, 0 for a favorite
-  (322 games: revenge dogs 46-22 against the spread, +4.6 vs the line; dogs of 8+ 17-5, +7.1;
-  on the 193 games not used to find it, 32-14; revenge favorites 10-7, -0.3)
+- **Revenge:** +0.5 points toward an **underdog** that lost the last meeting, 0 for a favorite.
+  Was +5 until Dec 4: this season's 46-22 (+4.6 vs the line, 68 games) did not hold over 18 seasons
+  (7,685 games: about +0.5, 50% covered), so it looks like a hot streak.
 
 Then pick slips to maximize the chance that at least one slip hits. On a 3-game night that is simply
 the most likely combos. On big nights a coverage optimizer beats picking the most likely slips one by one.

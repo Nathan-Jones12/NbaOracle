@@ -1,5 +1,5 @@
 """
-NBA winning-margin slip kit  (built Dec 2-3, 2026; recalibrated Dec 3 on 322 games with real lines)
+NBA winning-margin slip kit  (built Dec 2-3, 2026; recalibrated Dec 3 on 322 games with real lines; revenge cut to +0.5 on Dec 4)
 ====================================================
 One file that does the whole job:
   1. simulate tonight's games around the betting lines
@@ -13,8 +13,9 @@ HOW TO USE (a fresh Claude chat should do this, not the user):
 
 Model (see the playbook doc for why):
   margin ~ Normal(line + revenge shift, 13.5)        (real line misses: sd 13.8 over 322 games)
-  revenge shift: +5 toward a revenge UNDERDOG (lost the last meeting and getting points), 0 for a revenge favourite
-      (322 games: revenge dogs 46-22 ATS, +4.6 vs line; dogs of 8+ 17-5, +7.1; revenge favourites 10-7, -0.3)
+  revenge shift: +0.5 toward a revenge UNDERDOG (lost the last meeting and getting points), 0 for a revenge favourite
+      (7,685 games 2007-2026 before this season: about +0.5 vs line, 50% covered, t 2.8; this season's 46-22 / +4.6
+       on 68 games looks like a hot streak. Was +5 until Dec 4.)
   late-foul push: |margin|<=3 gets +3..5 with prob 0.3
   blowout compression: big favourites (|line|>=8) winning by 16+ are pulled back into 9..15 with prob Q=0.26
       (104 big favourites: 28% won by 16+ vs 38% for a plain bell curve)
@@ -24,7 +25,7 @@ import sys, numpy as np
 from itertools import combinations
 
 BANDS = ['1-5', '6-10', '11-15', '16-20', '21-25', '26+']
-SD, PUSH_P, REV_SHIFT, REV_FAV, Q, BIG = 13.5, 0.3, 5.0, 0.0, 0.26, 8.0
+SD, PUSH_P, REV_SHIFT, REV_FAV, Q, BIG = 13.5, 0.3, 0.5, 0.0, 0.26, 8.0
 
 
 def labels(slate):
@@ -84,10 +85,10 @@ def bet_value(slate, bets, n=400_000, seed=5):
 
 
 def mixture(slate, n=240_000, seed=1):
-    """Average over 27 scenarios (revenge-dog shift 3/5/7 x push 0/.3/.5 x blowout q .15/.26/.35)
+    """Average over 27 scenarios (revenge-dog shift 0/0.5/1.5 x push 0/.3/.5 x blowout q .15/.26/.35)
     so the set isn't tuned to one guess."""
     parts, k = [], 0
-    w_rev, w_push, w_q = {3: .3, 5: .4, 7: .3}, {0: .25, .3: .5, .5: .25}, {.15: .3, .26: .4, .35: .3}
+    w_rev, w_push, w_q = {0: .3, .5: .4, 1.5: .3}, {0: .25, .3: .5, .5: .25}, {.15: .3, .26: .4, .35: .3}
     for s, ws in w_rev.items():
         for p, wp in w_push.items():
             for q, wq in w_q.items():
@@ -221,8 +222,11 @@ def selftest():
     assert 0.22 < r < 0.34
     sl = [('POR', 'UTA', 10.5, -1)]
     m = margins(sl, 300_000, 3)[0]
-    print(f"Dec 3 UTA +10.5 (revenge dog) covers (expect ~66%): {(m < 10.5).mean():.0%}")
-    assert 0.62 < (m < 10.5).mean() < 0.70
+    print(f"Dec 3 UTA +10.5 (revenge dog, +0.5 shift) covers (expect ~53%): {(m < 10.5).mean():.0%}")
+    assert 0.50 < (m < 10.5).mean() < 0.56
+    m = margins([('DAL', 'SAS', -8.5, 1)], 300_000, 3)[0]
+    print(f"Dec 4 DAL +8.5 (revenge dog) covers / wins (playbook: ~50% / 27%): {(m > -8.5).mean():.0%} / {(m > 0).mean():.0%}")
+    assert 0.47 < (m > -8.5).mean() < 0.53 and 0.24 < (m > 0).mean() < 0.30
     print("self-test OK")
 
 
